@@ -1,10 +1,70 @@
-<p align="center">
-  <img src="assets/readme/icon.svg" alt="" width="160">
-</p>
+<h1 align="center">sk-shell</h1>
 
-<h1 align="center">Swipterm</h1>
+<p align="center">Linux workspace for iOS</p>
 
-<p align="center">A Linux environment and Ghostty-based terminal for iOS.</p>
+sk-shell is an unofficial remix of [Swipterm](https://github.com/swipt-automation/Swipterm),
+a Linux environment and Ghostty-based terminal for iOS. It keeps the upstream
+UI, design, Linux engine, container management and terminal as they are, and
+only adds a "workbench" for everyday use. This project is not affiliated with
+or endorsed by the Swipterm authors.
+
+## What sk-shell adds
+
+- **Files**: a workspace shared by all containers, mounted at `/workspace`
+  (also `~/workspace`) and visible in the iOS Files app
+  (On My iPhone > sk-shell > Workspace). In-app file browser with search,
+  tags, language filters, favorites, previews (text, image, PDF, and
+  Markdown/HTML/SVG rendered view), zip/ipa extraction, trash, and more.
+  There is no in-app editor; edit with an external editor through the
+  shared folder.
+- **Cheat sheet**: fill-in command templates for Linux, Git, Docker, SQL
+  (SQLite/MySQL/PostgreSQL), package managers, SSH/network/processes.
+  Commands are copied or pasted into the terminal, never run automatically.
+  Words that are not found can be searched on Google.
+- **Snippets**: save your own commands and code with tags and language,
+  `{{name}}` / `{{name:default}}` placeholders (the same name shares one
+  input), JSON/Markdown export and JSON import.
+- **Settings**: passcode lock (4/5/6 digits, no biometrics), appearance,
+  language (Japanese/English), in-app or external browser, cache cleanup,
+  repository and support links, license.
+
+Note: environment-specific output such as `venv` or `node_modules` may not
+work across distributions; keep projects in separate folders.
+
+## Build
+
+Builds are manual only. On GitHub, run the **Build sk-shell** workflow
+(Actions tab > Build sk-shell > Run workflow). It builds an unsigned IPA
+(`sk-shell.ipa`) on a macOS runner and uploads it as an artifact. If you
+enter a version, it also publishes a GitHub Release with that IPA.
+Sign the IPA with your preferred sideloading tool (e.g. ESign) to install.
+
+## Staying in sync with upstream
+
+This repository is a fork of Swipterm. New code lives under
+`Swipterm/Workbench/`; existing files are touched only at connection points,
+so upstream updates should merge with few conflicts.
+
+```sh
+git remote add upstream https://github.com/swipt-automation/Swipterm.git
+git fetch upstream
+git merge upstream/main
+```
+
+App name, subtitle and link URLs are defined in one place:
+`Swipterm/Workbench/AppConfig.swift`.
+
+## License
+
+sk-shell is free software under the GNU General Public License, version 3
+or later, the same license as upstream. See [LICENSE](LICENSE) for the full
+text. If you distribute this app, you must also provide the source code
+under the GPL. The name "sk-shell" is used instead of the upstream name, as
+required by the upstream license terms for derivative works.
+
+---
+
+The following is the upstream Swipterm README, kept for reference.
 
 ## Features
 
