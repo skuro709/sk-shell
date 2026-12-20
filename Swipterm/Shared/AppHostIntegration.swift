@@ -96,7 +96,10 @@ final class AppHostIntegration: HostIntegration {
                 catalog: catalog
             )
         #endif
-        let savedMounts = hostMounts.savedMounts
+        let savedMounts = hostMounts.savedMounts.filter {
+            $0.guestPath != "/workspace" && $0.guestPath != "/root/workspace"
+                && !$0.guestPath.hasPrefix("/workspace/")
+        }
         let bootMounts = HostMountStore.BootState()
         let clipboard = hostClipboard
         let pasteStaging = pasteStaging
@@ -120,6 +123,17 @@ final class AppHostIntegration: HostIntegration {
                     try await runtime.registerDevice(at: "/dev/clipboard", handler: ClipboardDevice(clipboard: clipboard))
                 } catch let error as LinuxError where error == .ENODEV {}
                 clipboard.attach(to: runtime)
+                let workspaceURL = await WorkspacePaths.ensureDirectories()
+                do {
+                    try await runtime.mount(workspaceURL, at: "/workspace", readOnly: false)
+                } catch let error as LinuxError where error == .ENODEV {
+                    try? await runtime.fileSystem.createDirectory(
+                        "/workspace",
+                        permissions: 0o755,
+                        withIntermediateDirectories: true
+                    )
+                }
+                try? await runtime.mount(workspaceURL, at: "/root/workspace", readOnly: false)
                 if !savedMounts.isEmpty {
                     await bootMounts.mount(savedMounts, on: runtime)
                 }
