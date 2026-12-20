@@ -71,6 +71,7 @@ private struct WebViewRepresentable: UIViewRepresentable {
         controller.webView = webView
     }
 
+    @MainActor
     final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate {
         let controller: InAppBrowserController
 
