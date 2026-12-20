@@ -254,7 +254,7 @@ private struct FolderScreenView: View {
                     Button(component) {
                         jumpToFolder(components.prefix(index + 1).joined(separator: "/"))
                     }
-                    .fontWeight(index == components.count - 1 ? .semibold : .regular)
+                    .font(.subheadline.weight(index == components.count - 1 ? .semibold : .regular))
                 }
             }
             .font(.subheadline)
