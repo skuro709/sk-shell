@@ -449,10 +449,13 @@ struct PhotoPicker: UIViewControllerRepresentable {
                 let typeIdentifier = provider.registeredTypeIdentifiers.first {
                     UTType($0)?.conforms(to: .image) == true
                 } ?? UTType.image.identifier
-                var name = provider.suggestedName ?? "Photo"
-                if (name as NSString).pathExtension.isEmpty,
+                let suggestedName = provider.suggestedName ?? "Photo"
+                let name: String
+                if (suggestedName as NSString).pathExtension.isEmpty,
                    let ext = UTType(typeIdentifier)?.preferredFilenameExtension {
-                    name += "." + ext
+                    name = suggestedName + "." + ext
+                } else {
+                    name = suggestedName
                 }
                 provider.loadDataRepresentation(forTypeIdentifier: typeIdentifier) { [weak self] data, _ in
                     Task { @MainActor in
