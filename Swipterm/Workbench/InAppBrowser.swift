@@ -102,7 +102,7 @@ private struct WebViewRepresentable: UIViewRepresentable {
         func webView(
             _ webView: WKWebView,
             decidePolicyFor navigationAction: WKNavigationAction,
-            decisionHandler: @escaping (WKNavigationActionPolicy) -> Void
+            decisionHandler: @escaping @MainActor (WKNavigationActionPolicy) -> Void
         ) {
             // target="_blank" などは同じWebViewで開く
             if navigationAction.targetFrame == nil, let url = navigationAction.request.url {
