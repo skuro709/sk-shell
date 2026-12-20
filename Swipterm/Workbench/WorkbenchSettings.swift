@@ -89,4 +89,15 @@ final class WorkbenchSettings {
     func text(_ japanese: String, _ english: String) -> String {
         isJapanese ? japanese : english
     }
+
+    nonisolated static func localizedText(_ japanese: String, _ english: String) -> String {
+        let mode = LanguageMode(rawValue: UserDefaults.standard.string(forKey: "wb.language") ?? "") ?? .system
+        let japanesePreferred: Bool
+        switch mode {
+        case .japanese: japanesePreferred = true
+        case .english: japanesePreferred = false
+        case .system: japanesePreferred = Locale.current.identifier.hasPrefix("ja")
+        }
+        return japanesePreferred ? japanese : english
+    }
 }
