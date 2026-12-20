@@ -1,0 +1,49 @@
+name: Build sk-shell
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version for release (e.g. 0.1.0). Leave empty for artifact only.
+        type: string
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build unsigned IPA
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - name: Select Xcode
+        run: .github/select_xcode.sh
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: Install xcbeautify
+        run: brew install xcbeautify
+      - name: Build
+        run: make archive_ios_ipa
+        env:
+          XCODEBUILD_FLAGS: ${{ inputs.version != '' && format('MARKETING_VERSION={0}', inputs.version) || '' }}
+      - name: Rename IPA
+        run: cp build/Swipterm.ipa build/sk-shell.ipa
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: sk-shell-IPA
+          path: build/sk-shell.ipa
+          if-no-files-found: error
+      - name: Release
+        if: inputs.version != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "v${{ inputs.version }}" build/sk-shell.ipa --title "sk-shell v${{ inputs.version }}" --generate-notes
