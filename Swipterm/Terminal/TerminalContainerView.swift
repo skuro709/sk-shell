@@ -379,6 +379,7 @@ private struct TerminalDetailView: View {
     let onSetupCallbacks: (TerminalSession) -> Void
 
     @State private var panel: Panel?
+    @State private var workbenchKind: WorkbenchKind?
     @Environment(\.supportsVerticalToolbar) private var supportsVerticalToolbar
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
@@ -425,6 +426,11 @@ private struct TerminalDetailView: View {
             .onChangeCompat(of: isRunning) { running in
                 if !running {
                     panel = nil
+                }
+            }
+            .fullScreenCover(item: $workbenchKind) { kind in
+                WorkbenchSheetView(kind: kind, sessionManager: sessionManager) {
+                    workbenchKind = nil
                 }
             }
             .sheet(isPresented: Perception.Bindable(splitState).isShortcutsPresented) {
@@ -564,6 +570,11 @@ private struct TerminalDetailView: View {
             .badge(system.usb.hasNewDevices ? Text("") : nil)
             Menu {
                 Section {
+                    WorkbenchMenuItems { kind in
+                        workbenchKind = kind
+                    }
+                }
+                Section {
                     findAndSettings
                 }
                 powerSection
@@ -611,6 +622,11 @@ private struct TerminalDetailView: View {
                         panel = .mount
                     } label: {
                         Label("Mount", systemImage: "folder")
+                    }
+                }
+                Section {
+                    WorkbenchMenuItems { kind in
+                        workbenchKind = kind
                     }
                 }
                 powerSection
