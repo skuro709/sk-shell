@@ -11,6 +11,10 @@
 	<key>SBAppUsesLocalNotifications</key>
 	<true/>
 #endif
+	<key>UIFileSharingEnabled</key>
+	<true/>
+	<key>LSSupportsOpeningDocumentsInPlace</key>
+	<true/>
 	<key>NSBonjourServices</key>
 	<array>
 		<string>_swipt._tcp</string>
