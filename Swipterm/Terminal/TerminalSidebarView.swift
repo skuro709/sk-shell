@@ -10,6 +10,8 @@ struct TerminalSidebarView: View {
     let onSelectSession: () -> Void
     let onManageShortcuts: () -> Void
 
+    @State private var workbenchKind: WorkbenchKind?
+
     var body: some View {
         WithPerceptionTracking {
             let theme = sessionManager.activeSession?.extras.backgroundColor
@@ -18,16 +20,28 @@ struct TerminalSidebarView: View {
                 onAdd: onSelectSession,
                 onManageShortcuts: onManageShortcuts
             )
-            let content = sessionList
-                .background {
-                    (theme.map(Color.init) ?? Color(uiColor: .secondarySystemBackground))
-                        .ignoresSafeArea()
+            let content = VStack(spacing: 0) {
+                sessionList
+                Divider()
+                WorkbenchSidebarSection { kind in
+                    workbenchKind = kind
                 }
-                .modifier(ThemeColorSchemeModifier(colorScheme: theme?.colorScheme))
-                .navigationBarTitleDisplayMode(.inline)
+            }
+            .fullScreenCover(item: $workbenchKind) { kind in
+                WorkbenchSheetView(kind: kind, sessionManager: sessionManager) {
+                    workbenchKind = nil
+                    onSelectSession()
+                }
+            }
+            .background {
+                (theme.map(Color.init) ?? Color(uiColor: .secondarySystemBackground))
+                    .ignoresSafeArea()
+            }
+            .modifier(ThemeColorSchemeModifier(colorScheme: theme?.colorScheme))
+            .navigationBarTitleDisplayMode(.inline)
             if #available(iOS 26.0, *) {
                 content
-                    .navigationTitle(Text(verbatim: "Swipterm"))
+                    .navigationTitle(Text(verbatim: AppConfig.appName))
                     .toolbar {
                         ToolbarItem(placement: .navigationBarTrailing) {
                             newSessionMenu
@@ -36,7 +50,7 @@ struct TerminalSidebarView: View {
             } else {
                 let showsHide = showsHideButton()
                 content
-                    .navigationTitle(showsHide ? Text(verbatim: "") : Text(verbatim: "Swipterm"))
+                    .navigationTitle(showsHide ? Text(verbatim: "") : Text(verbatim: AppConfig.appName))
                     .toolbar {
                         ToolbarItemGroup(placement: .navigationBarLeading) {
                             if showsHide {
@@ -61,7 +75,7 @@ struct TerminalSidebarView: View {
     }
 
     private var sidebarTitle: some View {
-        Text(verbatim: "Swipterm")
+        Text(verbatim: AppConfig.appName)
             .font(.headline)
             .foregroundStyle(.primary)
     }
