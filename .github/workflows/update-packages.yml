@@ -1,12 +1,6 @@
 name: Update packages
 
 on:
-  release:
-    types:
-      - published
-      - unpublished
-      - edited
-      - deleted
   workflow_call:
     secrets:
       PACKAGES_DEPLOY_KEY:
