@@ -34,6 +34,7 @@ struct SwiptermApp: App {
             .environment(services.catalog)
             .environment(services.fonts)
             .environment(services.location)
+            .modifier(WorkbenchRootModifier())
             #if DEBUG || SIDELOAD
                 .environment(services.jit)
             #endif
