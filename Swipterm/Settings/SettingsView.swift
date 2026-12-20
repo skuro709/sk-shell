@@ -54,6 +54,7 @@ struct SettingsView: View {
                             GhosttyConfigurationView(settings: settings)
                         }
                     }
+                    WorkbenchSettingsSections()
                 }
                 .navigationTitle("Settings")
                 .navigationBarTitleDisplayMode(.inline)
