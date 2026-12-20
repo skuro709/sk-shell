@@ -488,7 +488,7 @@
 				INFOPLIST_FILE = Swipterm/Info.plist;
 				INFOPLIST_PREPROCESS = YES;
 				INFOPLIST_PREPROCESSOR_DEFINITIONS = "$(SWIFT_ACTIVE_COMPILATION_CONDITIONS)";
-				INFOPLIST_KEY_CFBundleDisplayName = Swipterm;
+				INFOPLIST_KEY_CFBundleDisplayName = "sk-shell";
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.developer-tools";
 				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Linux programs in Swipterm can connect to devices on your local network and accept connections from them.";
@@ -502,7 +502,7 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 0.1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = io.nekohasekai.swipterm;
+				PRODUCT_BUNDLE_IDENTIFIER = com.skuro709.skshell;
 				PRODUCT_NAME = Swipterm;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
@@ -529,7 +529,7 @@
 				INFOPLIST_FILE = Swipterm/Info.plist;
 				INFOPLIST_PREPROCESS = YES;
 				INFOPLIST_PREPROCESSOR_DEFINITIONS = "$(SWIFT_ACTIVE_COMPILATION_CONDITIONS)";
-				INFOPLIST_KEY_CFBundleDisplayName = Swipterm;
+				INFOPLIST_KEY_CFBundleDisplayName = "sk-shell";
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.developer-tools";
 				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Linux programs in Swipterm can connect to devices on your local network and accept connections from them.";
@@ -543,7 +543,7 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 0.1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = io.nekohasekai.swipterm;
+				PRODUCT_BUNDLE_IDENTIFIER = com.skuro709.skshell;
 				PRODUCT_NAME = Swipterm;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
