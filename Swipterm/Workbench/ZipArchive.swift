@@ -11,20 +11,19 @@ enum ZipArchiveError: LocalizedError {
     case writeFailed(String)
 
     var errorDescription: String? {
-        let settings = WorkbenchSettings.shared
         switch self {
         case .invalidArchive:
-            return settings.text("ZIPファイルとして読み取れませんでした。", "Could not read this file as a ZIP archive.")
+            return WorkbenchSettings.localizedText("ZIPファイルとして読み取れませんでした。", "Could not read this file as a ZIP archive.")
         case .zip64Unsupported:
-            return settings.text("Zip64形式のアーカイブには対応していません。", "Zip64 archives are not supported.")
+            return WorkbenchSettings.localizedText("Zip64形式のアーカイブには対応していません。", "Zip64 archives are not supported.")
         case let .encryptedEntry(name):
-            return settings.text("暗号化された項目は展開できません: \(name)", "Encrypted entries cannot be extracted: \(name)")
+            return WorkbenchSettings.localizedText("暗号化された項目は展開できません: \(name)", "Encrypted entries cannot be extracted: \(name)")
         case let .unsupportedMethod(method, name):
-            return settings.text("未対応の圧縮方式 (\(method)) です: \(name)", "Unsupported compression method (\(method)): \(name)")
+            return WorkbenchSettings.localizedText("未対応の圧縮方式 (\(method)) です: \(name)", "Unsupported compression method (\(method)): \(name)")
         case let .unsafePath(name):
-            return settings.text("安全でないパスを含む項目を拒否しました: \(name)", "Rejected an entry with an unsafe path: \(name)")
+            return WorkbenchSettings.localizedText("安全でないパスを含む項目を拒否しました: \(name)", "Rejected an entry with an unsafe path: \(name)")
         case .tooLarge:
-            return settings.text("4GBを超えるファイルはZIPにできません。", "Files over 4 GB cannot be zipped.")
+            return WorkbenchSettings.localizedText("4GBを超えるファイルはZIPにできません。", "Files over 4 GB cannot be zipped.")
         case let .writeFailed(message):
             return message
         }
