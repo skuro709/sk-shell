@@ -185,6 +185,10 @@ final class TerminalSession: Identifiable {
         }
     }
 
+    func pasteText(_ text: String) {
+        _ = surfaceView.paste(text: text)
+    }
+
     func close() {
         isClosed = true
         startTask?.cancel()
