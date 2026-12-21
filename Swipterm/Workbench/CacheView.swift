@@ -228,10 +228,9 @@ struct CacheView: View {
             }
             .navigationTitle(settings.text("キャッシュ削除", "Delete Cache"))
             .navigationBarTitleDisplayMode(.inline)
-            .confirmationDialog(
-                settings.text("キャッシュを削除しますか？", "Delete cache?"),
-                isPresented: $isConfirmingDelete,
-                titleVisibility: .visible
+            .alert(
+                Text(settings.text("キャッシュを削除しますか？", "Delete cache?")),
+                isPresented: $isConfirmingDelete
             ) {
                 Button(settings.text("削除", "Delete"), role: .destructive) {
                     deleteSelected()
