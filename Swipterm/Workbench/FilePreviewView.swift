@@ -14,7 +14,7 @@ struct FilePreviewView: View {
     @State private var image: UIImage?
     @State private var loaded = false
     @State private var wrapLines = true
-    @State private var showRendered = true
+    @State private var showRendered = false
     @State private var alert: PreviewAlert?
     @State private var nameInput = ""
     @State private var sheet: PreviewSheet?
@@ -80,10 +80,9 @@ struct FilePreviewView: View {
                 } message: {
                     Text(alertMessage)
                 }
-                .confirmationDialog(
+                .alert(
                     Text(settings.text("ゴミ箱へ移動しますか？", "Move to trash?")),
-                    isPresented: $showDeleteConfirm,
-                    titleVisibility: .visible
+                    isPresented: $showDeleteConfirm
                 ) {
                     Button(settings.text("ゴミ箱へ移動", "Move to trash"), role: .destructive) {
                         deleteFile()
@@ -249,9 +248,7 @@ struct FilePreviewView: View {
         List {
             Section {
                 VStack(spacing: 10) {
-                    Image(systemName: item?.symbolName ?? "doc")
-                        .font(.system(size: 48))
-                        .foregroundStyle(.secondary)
+                    FileIconView(name: url.lastPathComponent, isDirectory: false, size: 64)
                     Text(url.lastPathComponent)
                         .font(.headline)
                         .multilineTextAlignment(.center)
@@ -533,7 +530,7 @@ private struct FileWebView: UIViewRepresentable {
 
     func makeUIView(context: Context) -> WKWebView {
         let configuration = WKWebViewConfiguration()
-        configuration.defaultWebpagePreferences.allowsContentJavaScript = false
+        configuration.defaultWebpagePreferences.allowsContentJavaScript = true
         let webView = WKWebView(frame: .zero, configuration: configuration)
         webView.backgroundColor = .systemBackground
         return webView
