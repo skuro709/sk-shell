@@ -116,6 +116,11 @@ struct PasscodeEntryView: View {
                 }
                 .padding(.horizontal, 32)
             }
+            .onAppear {
+                UIApplication.shared.sendAction(
+                    #selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil
+                )
+            }
         }
     }
 
@@ -276,20 +281,60 @@ struct PasscodeSetupView: View {
     }
 
     private func chooseDigitsView(settings: WorkbenchSettings) -> some View {
-        VStack(spacing: 24) {
+        VStack(spacing: 28) {
             Spacer()
             Image(systemName: "lock.fill")
                 .font(.system(size: 34))
                 .foregroundStyle(.secondary)
-            Text(verbatim: settings.text("パスコードの桁数を選んでください", "Choose the passcode length"))
-                .font(.title3.weight(.semibold))
+            VStack(spacing: 8) {
+                Text(verbatim: settings.text("パスコードの桁数", "Passcode Length"))
+                    .font(.title3.weight(.semibold))
+                Text(verbatim: settings.text(
+                    "長いほど安全ですが、入力の手間が増えます",
+                    "Longer is safer, but takes more taps to enter."
+                ))
+                .font(.footnote)
+                .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
-            Picker(settings.text("桁数", "Digits"), selection: $digits) {
+            }
+            HStack(spacing: 12) {
                 ForEach(4 ... 6, id: \.self) { count in
-                    Text(verbatim: settings.text("\(count)桁", "\(count) digits")).tag(count)
+                    Button {
+                        withAnimation(.easeInOut(duration: 0.15)) {
+                            digits = count
+                        }
+                    } label: {
+                        VStack(spacing: 12) {
+                            HStack(spacing: 5) {
+                                ForEach(0 ..< count, id: \.self) { _ in
+                                    Circle()
+                                        .fill(digits == count ? Color.white : Color.secondary)
+                                        .frame(width: 7, height: 7)
+                                }
+                            }
+                            Text(verbatim: settings.text("\(count)桁", "\(count) digits"))
+                                .font(.headline)
+                        }
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 20)
+                        .foregroundStyle(digits == count ? Color.white : Color.primary)
+                        .background(
+                            digits == count
+                                ? Color.accentColor
+                                : Color(.secondarySystemGroupedBackground)
+                        )
+                        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                                .stroke(
+                                    digits == count ? Color.clear : Color.secondary.opacity(0.25),
+                                    lineWidth: 1
+                                )
+                        )
+                    }
+                    .buttonStyle(.plain)
                 }
             }
-            .pickerStyle(.segmented)
             warningText(settings: settings)
             Spacer()
             Button(settings.text("次へ", "Next")) {
@@ -298,7 +343,7 @@ struct PasscodeSetupView: View {
             .buttonStyle(.borderedProminent)
             Spacer()
         }
-        .padding(.horizontal, 32)
+        .padding(.horizontal, 24)
     }
 
     private func warningText(settings: WorkbenchSettings) -> some View {
