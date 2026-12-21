@@ -3,23 +3,21 @@ import SwiftUI
 import UIKit
 import WebKit
 
-@Perceptible
-final class BrowserPresenter {
-    static let shared = BrowserPresenter()
-
-    var presentedURL: URL?
-
-    private init() {}
+struct BrowserURLItem: Identifiable {
+    let url: URL
+    var id: String { url.absoluteString }
 }
 
 enum LinkOpener {
-    static func open(_ urlString: String) {
+    // アプリ内ブラウザは呼び出し元の画面から直接出す。
+    // ルートから出すと、設定シート表示中に提示が競合して開くまで待たされる。
+    static func open(_ urlString: String, presentInApp: (BrowserURLItem) -> Void) {
         guard let url = URL(string: urlString) else { return }
         switch WorkbenchSettings.shared.browser {
         case .external:
             UIApplication.shared.open(url)
         case .inApp:
-            BrowserPresenter.shared.presentedURL = url
+            presentInApp(BrowserURLItem(url: url))
         }
     }
 }
@@ -51,6 +49,8 @@ private struct WebViewRepresentable: UIViewRepresentable {
     let url: URL
     let controller: InAppBrowserController
 
+    private static let sharedProcessPool = WKProcessPool()
+
     func makeCoordinator() -> Coordinator {
         Coordinator(controller: controller)
     }
@@ -58,6 +58,7 @@ private struct WebViewRepresentable: UIViewRepresentable {
     func makeUIView(context: Context) -> WKWebView {
         // 通常のブラウジングなのでJavaScriptは有効（既定）のままにする
         let configuration = WKWebViewConfiguration()
+        configuration.processPool = Self.sharedProcessPool
         let webView = WKWebView(frame: .zero, configuration: configuration)
         webView.navigationDelegate = context.coordinator
         webView.uiDelegate = context.coordinator
@@ -137,7 +138,15 @@ struct InAppBrowserView: View {
         WithPerceptionTracking {
             let settings = WorkbenchSettings.shared
             NavigationView {
-                WebViewRepresentable(url: url, controller: controller)
+                ZStack {
+                    WebViewRepresentable(url: url, controller: controller)
+                    if controller.isLoading {
+                        ProgressView()
+                            .padding(14)
+                            .background(.regularMaterial)
+                            .clipShape(RoundedRectangle(cornerRadius: 12))
+                    }
+                }
                     .ignoresSafeArea(edges: .bottom)
                     .navigationTitle(controller.title.isEmpty
                         ? (controller.currentURL?.host ?? url.host ?? "")
