@@ -9,8 +9,25 @@ struct TerminalSidebarView: View {
     let onHideSidebar: () -> Void
     let onSelectSession: () -> Void
     let onManageShortcuts: () -> Void
+    let onOpenSettings: () -> Void
+    let onWorkbenchPresentedChanged: (Bool) -> Void
 
     @State private var workbenchKind: WorkbenchKind?
+    @State private var panel: SidebarPanel?
+
+    private enum SidebarPanel: Identifiable {
+        case network
+        case usb
+        case mount
+
+        var id: String {
+            switch self {
+            case .network: "network"
+            case .usb: "usb"
+            case .mount: "mount"
+            }
+        }
+    }
 
     var body: some View {
         WithPerceptionTracking {
@@ -26,12 +43,34 @@ struct TerminalSidebarView: View {
                 WorkbenchSidebarSection { kind in
                     workbenchKind = kind
                 }
+                Divider()
+                bottomIcons
             }
             .fullScreenCover(item: $workbenchKind) { kind in
                 WorkbenchSheetView(kind: kind, sessionManager: sessionManager) {
                     workbenchKind = nil
                     onSelectSession()
                 }
+                .onAppear { onWorkbenchPresentedChanged(true) }
+                .onDisappear { onWorkbenchPresentedChanged(false) }
+            }
+            .sheet(item: $panel) { panel in
+                Group {
+                    switch panel {
+                    case .network:
+                        NetworkPanel(monitor: sessionManager.services.system.network)
+                    case .usb:
+                        USBPanel(monitor: sessionManager.services.system.usb)
+                    case .mount:
+                        MountPanel()
+                            .environment(sessionManager.services.hostMounts)
+                    }
+                }
+                .modifier(WorkbenchAppearanceModifier())
+            }
+            .onReceive(NotificationCenter.default.publisher(for: .workbenchLockWillEngage)) { _ in
+                workbenchKind = nil
+                panel = nil
             }
             .background {
                 (theme.map(Color.init) ?? Color(uiColor: .secondarySystemBackground))
@@ -72,6 +111,63 @@ struct TerminalSidebarView: View {
                     }
             }
         }
+    }
+
+    private var bottomIcons: some View {
+        let system = sessionManager.services.system
+        return HStack(spacing: 4) {
+            Menu {
+                Button(action: system.shutDown) {
+                    Label("Poweroff", systemImage: "power")
+                }
+                Button {
+                    system.restart()
+                } label: {
+                    Label("Reboot", systemImage: "arrow.clockwise")
+                }
+            } label: {
+                Image(systemName: "power")
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
+            }
+            .accessibilityLabel("Power")
+            Spacer()
+            Button {
+                panel = .network
+            } label: {
+                Image(systemName: "globe")
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
+            }
+            .accessibilityLabel("Network")
+            Button {
+                panel = .usb
+            } label: {
+                Image(systemName: "cable.connector")
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
+            }
+            .accessibilityLabel("USB")
+            Button {
+                panel = .mount
+            } label: {
+                Image(systemName: "folder")
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
+            }
+            .accessibilityLabel("Mount")
+            Spacer()
+            Button(action: onOpenSettings) {
+                Image(systemName: "gearshape")
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
+            }
+            .accessibilityLabel("Settings")
+        }
+        .font(.body)
+        .foregroundStyle(.primary)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 4)
     }
 
     private var sidebarTitle: some View {
