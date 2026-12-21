@@ -16,6 +16,7 @@ struct CheatSheetView: View {
     @State private var path: [String] = []
     @State private var searchText = ""
     @State private var selectedCategory: CheatCategory?
+    @State private var browserItem: BrowserURLItem?
 
     var body: some View {
         NavigationStackCompat(path: $path) {
@@ -61,6 +62,20 @@ struct CheatSheetView: View {
             }
         }
         .navigationTitle(settings.text("チートシート", "Cheat Sheet"))
+        .toolbar {
+            ToolbarItem(placement: .navigationBarLeading) {
+                Button {
+                    close()
+                } label: {
+                    Image(systemName: "xmark")
+                }
+                .accessibilityLabel(settings.text("ターミナルへ戻る", "Back to terminal"))
+            }
+        }
+        .sheet(item: $browserItem) { item in
+            InAppBrowserView(url: item.url)
+                .modifier(WorkbenchAppearanceModifier())
+        }
         .searchable(
             text: $searchText,
             prompt: Text(settings.text("コマンドを検索", "Search commands"))
@@ -206,7 +221,7 @@ struct CheatSheetView: View {
         var allowed = CharacterSet.alphanumerics
         allowed.insert(charactersIn: "-._~")
         let encoded = query.addingPercentEncoding(withAllowedCharacters: allowed) ?? ""
-        LinkOpener.open("https://www.google.com/search?q=" + encoded)
+        LinkOpener.open("https://www.google.com/search?q=" + encoded) { browserItem = $0 }
     }
 }
 
