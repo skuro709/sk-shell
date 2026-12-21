@@ -5,11 +5,13 @@ import SwiftUI
 private struct WorkbenchLinkRow: View {
     let link: WorkbenchLink
 
+    @State private var browserItem: BrowserURLItem?
+
     var body: some View {
         WithPerceptionTracking {
             let settings = WorkbenchSettings.shared
             Button {
-                LinkOpener.open(link.urlString)
+                LinkOpener.open(link.urlString) { browserItem = $0 }
             } label: {
                 HStack(spacing: 12) {
                     Image(systemName: link.symbolName)
@@ -33,6 +35,10 @@ private struct WorkbenchLinkRow: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .sheet(item: $browserItem) { item in
+                InAppBrowserView(url: item.url)
+                    .modifier(WorkbenchAppearanceModifier())
+            }
         }
     }
 }
