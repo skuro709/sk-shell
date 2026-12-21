@@ -181,10 +181,9 @@ private struct FolderScreenView: View {
             } message: {
                 Text(alertMessage)
             }
-            .confirmationDialog(
+            .alert(
                 Text(deleteTitle(settings)),
-                isPresented: deleteBinding,
-                titleVisibility: .visible
+                isPresented: deleteBinding
             ) {
                 Button(settings.text("ゴミ箱へ移動", "Move to trash"), role: .destructive) {
                     performDelete()
@@ -196,12 +195,18 @@ private struct FolderScreenView: View {
             .sheet(item: $sheet) { sheet in
                 sheetContent(sheet, settings)
             }
+            .fileImporter(
+                isPresented: $showFileImporter,
+                allowedContentTypes: [.item],
+                allowsMultipleSelection: true
+            ) { result in
+                handleImport(result)
+            }
             .background {
                 Color.clear
-                    .confirmationDialog(
+                    .alert(
                         Text(settings.text("解凍しますか？", "Extract archive?")),
-                        isPresented: unzipBinding,
-                        titleVisibility: .visible
+                        isPresented: unzipBinding
                     ) {
                         Button(settings.text("解凍する", "Extract")) {
                             performUnzip()
@@ -209,13 +214,6 @@ private struct FolderScreenView: View {
                         Button(settings.text("キャンセル", "Cancel"), role: .cancel) {}
                     } message: {
                         Text(unzipMessage(settings))
-                    }
-                    .fileImporter(
-                        isPresented: $showFileImporter,
-                        allowedContentTypes: [.item],
-                        allowsMultipleSelection: true
-                    ) { result in
-                        handleImport(result)
                     }
             }
             .onAppear {
@@ -416,6 +414,7 @@ private struct FolderScreenView: View {
                 }
             }
             .listStyle(.plain)
+            .scrollDismissesKeyboardInteractivelyCompat()
             .refreshable { refresh(clearCache: true) }
         }
     }
@@ -471,10 +470,7 @@ private struct FolderScreenView: View {
                     if isSelecting {
                         selectionMark(item)
                     }
-                    Image(systemName: item.symbolName)
-                        .font(.title3)
-                        .foregroundStyle(item.isDirectory ? Color.accentColor : Color.secondary)
-                        .frame(width: 28)
+                    FileIconView(name: item.name, isDirectory: item.isDirectory)
                     VStack(alignment: .leading, spacing: 2) {
                         HStack(spacing: 6) {
                             Text(item.name)
@@ -558,10 +554,7 @@ private struct FolderScreenView: View {
             tap(item)
         } label: {
             VStack(spacing: 6) {
-                Image(systemName: item.symbolName)
-                    .font(.system(size: 36))
-                    .foregroundStyle(item.isDirectory ? Color.accentColor : Color.secondary)
-                    .frame(height: 44)
+                FileIconView(name: item.name, isDirectory: item.isDirectory, size: 52)
                 Text(item.name)
                     .font(.caption)
                     .lineLimit(2)
@@ -748,6 +741,16 @@ private struct FolderScreenView: View {
 
     @ToolbarContentBuilder
     private func toolbarContent(_ settings: WorkbenchSettings) -> some ToolbarContent {
+        if relativePath.isEmpty {
+            ToolbarItem(placement: .navigationBarLeading) {
+                Button {
+                    close()
+                } label: {
+                    Image(systemName: "xmark")
+                }
+                .accessibilityLabel(settings.text("ターミナルへ戻る", "Back to terminal"))
+            }
+        }
         ToolbarItemGroup(placement: .navigationBarTrailing) {
             if isSelecting {
                 Button(settings.text("完了", "Done")) {
@@ -1313,10 +1316,9 @@ private struct TrashView: View {
                     .disabled(items.isEmpty)
                 }
             }
-            .confirmationDialog(
+            .alert(
                 Text(settings.text("ゴミ箱を空にしますか？", "Empty trash?")),
-                isPresented: $showEmptyConfirm,
-                titleVisibility: .visible
+                isPresented: $showEmptyConfirm
             ) {
                 Button(settings.text("完全に削除", "Delete permanently"), role: .destructive) {
                     perform { try TrashOps.emptyTrash() }
@@ -1329,10 +1331,9 @@ private struct TrashView: View {
             }
             .background {
                 Color.clear
-                    .confirmationDialog(
+                    .alert(
                         Text(settings.text("完全に削除しますか？", "Delete permanently?")),
-                        isPresented: deleteBinding,
-                        titleVisibility: .visible
+                        isPresented: deleteBinding
                     ) {
                         Button(settings.text("完全に削除", "Delete permanently"), role: .destructive) {
                             if let deleteTarget {
@@ -1356,12 +1357,7 @@ private struct TrashView: View {
 
     private func trashRow(_ item: TrashItem, _ settings: WorkbenchSettings) -> some View {
         HStack(spacing: 12) {
-            Image(systemName: LanguageDetector.symbolName(
-                forFileName: item.record.name, isDirectory: item.isDirectory
-            ))
-            .font(.title3)
-            .foregroundStyle(.secondary)
-            .frame(width: 28)
+            FileIconView(name: item.record.name, isDirectory: item.isDirectory)
             VStack(alignment: .leading, spacing: 2) {
                 Text(item.record.name)
                     .lineLimit(1)
