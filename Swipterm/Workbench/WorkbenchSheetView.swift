@@ -1,5 +1,6 @@
 import Perception
 import SwiftUI
+import UIKit
 
 struct WorkbenchSheetView: View {
     let kind: WorkbenchKind
@@ -31,6 +32,12 @@ struct WorkbenchSheetView: View {
                         close: close
                     )
                 }
+            }
+            .modifier(WorkbenchAppearanceModifier())
+            .onAppear {
+                UIApplication.shared.sendAction(
+                    #selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil
+                )
             }
         }
     }
