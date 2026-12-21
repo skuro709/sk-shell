@@ -59,6 +59,14 @@ struct SnippetsView: View {
             prompt: Text(settings.text("スニペットを検索", "Search snippets"))
         )
         .toolbar {
+            ToolbarItem(placement: .navigationBarLeading) {
+                Button {
+                    close()
+                } label: {
+                    Image(systemName: "xmark")
+                }
+                .accessibilityLabel(settings.text("ターミナルへ戻る", "Back to terminal"))
+            }
             ToolbarItemGroup(placement: .navigationBarTrailing) {
                 createMenu(settings: settings)
                 optionsMenu(settings: settings, store: store)
@@ -73,13 +81,12 @@ struct SnippetsView: View {
         .fileImporter(isPresented: $showImporter, allowedContentTypes: [.json]) { result in
             handleImport(result)
         }
-        .confirmationDialog(
+        .alert(
             Text(settings.text("スニペットを削除しますか？", "Delete this snippet?")),
             isPresented: Binding(
                 get: { deleteTarget != nil },
                 set: { if !$0 { deleteTarget = nil } }
-            ),
-            titleVisibility: .visible
+            )
         ) {
             Button(settings.text("削除", "Delete"), role: .destructive) {
                 if let deleteTarget {
@@ -93,7 +100,7 @@ struct SnippetsView: View {
         } message: {
             Text(deleteTarget?.title ?? "")
         }
-        .confirmationDialog(
+        .alert(
             Text(settings.text(
                 "同じ名前のスニペットがあります",
                 "Some snippets have the same title"
@@ -101,8 +108,7 @@ struct SnippetsView: View {
             isPresented: Binding(
                 get: { pendingImport != nil },
                 set: { if !$0 { pendingImport = nil } }
-            ),
-            titleVisibility: .visible
+            )
         ) {
             Button(settings.text("上書きする", "Overwrite")) {
                 applyPendingImport(mode: .overwrite)
