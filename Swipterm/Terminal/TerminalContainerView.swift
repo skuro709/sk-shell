@@ -171,9 +171,12 @@ private final class TerminalSplitPresentationState {
     var isSidebarVisible = false
     var isSettingsPresented = false
     var isShortcutsPresented = false
+    var isWorkbenchPresented = false
 
     var isTerminalInputActive: Bool {
-        !isSidebarOverlayVisible && !isSettingsPresented && !isShortcutsPresented && !isPanelVisible
+        !isSidebarOverlayVisible && !isSettingsPresented && !isShortcutsPresented
+            && !isPanelVisible && !isWorkbenchPresented
+            && !PasscodeLockState.shared.isBlockingInput
     }
 }
 
@@ -213,7 +216,9 @@ private struct TerminalSplitViewRepresentable: UIViewControllerRepresentable {
                 showsHideButton: { splitState.isSidebarOverlayVisible },
                 onHideSidebar: { coordinator.splitViewController?.hide(.primary) },
                 onSelectSession: { coordinator.hideSidebarIfOverlay() },
-                onManageShortcuts: onManageShortcuts
+                onManageShortcuts: onManageShortcuts,
+                onOpenSettings: onOpenSettings,
+                onWorkbenchPresentedChanged: { splitState.isWorkbenchPresented = $0 }
             )
             #if SWIPTERM_STORE_SCREENSHOTS && targetEnvironment(simulator)
             .modifier(StoreScreenshotLocaleModifier(localization: screenshotLocalization))
@@ -432,6 +437,12 @@ private struct TerminalDetailView: View {
                 WorkbenchSheetView(kind: kind, sessionManager: sessionManager) {
                     workbenchKind = nil
                 }
+                .onAppear { splitState.isWorkbenchPresented = true }
+                .onDisappear { splitState.isWorkbenchPresented = false }
+            }
+            .onReceive(NotificationCenter.default.publisher(for: .workbenchLockWillEngage)) { _ in
+                workbenchKind = nil
+                panel = nil
             }
             .sheet(isPresented: Perception.Bindable(splitState).isShortcutsPresented) {
                 NavigationStackCompat {
