@@ -1,6 +1,7 @@
 import Perception
 import PhotosUI
 import SwiftUI
+import UIKit
 import UniformTypeIdentifiers
 
 // MARK: - モデル
@@ -20,8 +21,56 @@ struct FileItem: Identifiable, Hashable {
     var isArchive: Bool { pathExtension == "zip" || pathExtension == "ipa" }
     var language: String? { LanguageDetector.language(forFileName: name) }
     var symbolName: String { LanguageDetector.symbolName(forFileName: name, isDirectory: isDirectory) }
+    var iconColor: Color { LanguageDetector.color(forFileName: name, isDirectory: isDirectory) }
 }
 
+struct FileIconView: View {
+    let name: String
+    let isDirectory: Bool
+    var size: CGFloat = 34
+
+    var body: some View {
+        if let image = UIImage(named: LanguageDetector.iconAssetName(forFileName: name, isDirectory: isDirectory)) {
+            Image(uiImage: image)
+                .resizable()
+                .scaledToFill()
+                .frame(width: size, height: size)
+                .clipShape(RoundedRectangle(cornerRadius: size * 0.26, style: .continuous))
+        } else {
+            fallback
+        }
+    }
+
+    private var fallback: some View {
+        let style = LanguageDetector.iconStyle(forFileName: name, isDirectory: isDirectory)
+        ZStack {
+            RoundedRectangle(cornerRadius: size * 0.26, style: .continuous)
+                .fill(
+                    LinearGradient(
+                        colors: [style.primary, style.secondary ?? style.primary],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    )
+                )
+            if let text = style.text {
+                Text(verbatim: text)
+                    .font(.system(
+                        size: size * (text.count >= 3 ? 0.34 : 0.46),
+                        weight: .bold,
+                        design: .rounded
+                    ))
+                    .foregroundStyle(style.foreground)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+            } else if let symbol = style.symbol {
+                Image(systemName: symbol)
+                    .font(.system(size: size * 0.52, weight: .semibold))
+                    .foregroundStyle(style.foreground)
+            }
+        }
+        .frame(width: size, height: size)
+    }
+}
 enum FileSortOrder: String, CaseIterable {
     case name
     case date
@@ -69,7 +118,7 @@ struct FileTemplate: Identifiable {
             content: "FROM alpine:latest\n\nWORKDIR /app\nCOPY . .\n\nCMD [\"sh\"]\n"
         ),
         FileTemplate(
-            id: "readme", labelJA: "README", labelEN: "README", defaultName: "README.md",
+            id: "readme", labelJA: "Markdown（README）", labelEN: "Markdown (README)", defaultName: "README.md",
             content: "# Title\n\n## 概要\n\nここに説明を書きます。\n"
         ),
         FileTemplate(
