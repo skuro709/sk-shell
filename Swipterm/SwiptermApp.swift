@@ -81,6 +81,10 @@ private struct ContentView: View {
             }
             .sheet(isPresented: $showSettings) {
                 SettingsView { showSettings = false }
+                    .modifier(WorkbenchAppearanceModifier())
+            }
+            .onReceive(NotificationCenter.default.publisher(for: .workbenchLockWillEngage)) { _ in
+                showSettings = false
             }
             .modifier(KeepScreenAwakeModifier(
                 isRequired: system.state == .shuttingDown || containers.creations.contains { $0.state == .running } || !containers.exportProgress.isEmpty
